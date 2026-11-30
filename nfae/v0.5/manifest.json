@@ -1,0 +1,16 @@
+{
+  "version": "0.5",
+  "resourcePack": "NFAE-modern.zip",
+  "sha1": "c5b60cd663f5ad4477f010d3e0092dff77ab4946",
+  "bytes": 563773,
+  "clientFormats": {
+    "min": 46,
+    "max": [
+      75,
+      0
+    ]
+  },
+  "clientVersions": "1.21.4-1.21.11 (requires in-game validation)",
+  "namespace": "nfae",
+  "distribution": "supplemental pack; does not replace base packs"
+}
