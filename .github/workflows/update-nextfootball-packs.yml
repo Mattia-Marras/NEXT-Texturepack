@@ -4,7 +4,13 @@ on:
     branches: [main]
     paths:
       - .github/workflows/update-nextfootball-packs.yml
+      - cosmetics-22-34.zip
   workflow_dispatch:
+    inputs:
+      rebuild_emotes:
+        description: Rebuild historical emote packs before applying current cosmetics
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -16,6 +22,7 @@ jobs:
           persist-credentials: true
           fetch-depth: 0
       - name: Merge shader-free ItemsAdder emote models into four packs
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_emotes }}
         shell: bash
         run: |
           python3 - <<'PYCODE'
@@ -81,6 +88,97 @@ jobs:
               print('Prepared',name,dst.stat().st_size,'sha1',hashlib.sha1(dst.read_bytes()).hexdigest())
               dst.replace(src)
           PYCODE
+      - name: Apply shared cosmetic models 22-34 to all four packs
+        shell: bash
+        run: |
+          python3 - <<'PYCODE'
+          import json, hashlib, re
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          overlay = Path('cosmetics-22-34.zip')
+          if not overlay.exists():
+              print('Cosmetic overlay not uploaded yet; skipping.')
+              raise SystemExit(0)
+          with ZipFile(overlay) as z:
+              assert z.testzip() is None
+              manifest = json.loads(z.read('manifest.json'))
+              assets = {p: z.read(p) for p in manifest['sha256']}
+              assert set(z.namelist()) == set(assets) | {'manifest.json'}
+              for p, raw in assets.items():
+                  assert p.startswith(('assets/custom/models/item/cosmetics/', 'assets/custom/textures/item/cosmetics/')), p
+                  assert '..' not in p.split('/'), p
+                  assert hashlib.sha256(raw).hexdigest() == manifest['sha256'][p], p
+          def legacy_id(e): return e['predicate']['custom_model_data']
+          def modern_id(e): return e['threshold']
+          assert [legacy_id(e) for e in manifest['legacy']] == list(range(22,35))
+          assert [modern_id(e) for e in manifest['modern']] == list(range(22,35))
+          for l, m in zip(manifest['legacy'], manifest['modern']):
+              assert l['model'] == m['model']['model']
+              ns, loc = l['model'].split(':',1)
+              model = json.loads(assets[f'assets/{ns}/models/{loc}.json'])
+              for tex in model['textures'].values():
+                  if tex.startswith('#'): continue
+                  ns, loc = tex.split(':',1)
+                  assert f'assets/{ns}/textures/{loc}.png' in assets
+          packs = [
+              ('GFC 1.21 (NextFB ball)V3 (1).zip', False),
+              ('GFC 1.21 (Hypixel ball)V3 (1).zip', False),
+              ('GCF 1.21.11 (NextFB ball).zip', True),
+              ('GCF 1.21.11 (Hypixel ball).zip', True),
+          ]
+          staged = []
+          for name, modern in packs:
+              src = Path(name)
+              key = 'assets/minecraft/items/leather_horse_armor.json' if modern else 'assets/minecraft/models/item/leather_horse_armor.json'
+              with ZipFile(src) as z:
+                  assert z.testzip() is None, name
+                  entries = {i.filename:z.read(i) for i in z.infolist()}
+                  infos = {i.filename:i for i in z.infolist()}
+              before = dict(entries)
+              model = json.loads(entries[key])
+              collection = model['model']['entries'] if modern else model['overrides']
+              id_of = modern_id if modern else legacy_id
+              additions = manifest['modern' if modern else 'legacy']
+              for new in additions:
+                  matches = [e for e in collection if id_of(e) == id_of(new)]
+                  if matches and matches != [new]:
+                      raise RuntimeError(f'{name}: model ID conflict {id_of(new)}')
+                  if not matches:
+                      collection.append(new)
+              collection.sort(key=id_of)
+              if model != json.loads(before[key]):
+                  entries[key] = (json.dumps(model, indent=2)+'\n').encode()
+              for p, raw in assets.items():
+                  if p in entries and entries[p] != raw:
+                      raise RuntimeError(f'{name}: asset conflict {p}')
+                  entries[p] = raw
+              if 'IDLIST.txt' in entries:
+                  info = entries['IDLIST.txt'].decode('utf-8')
+                  names = [e['model'].rsplit('/',1)[1] for e in manifest['legacy']]
+                  lines = info.splitlines()
+                  lines = [line for line in lines if not any(re.match(r'\s*'+re.escape(n)+r'\s+CUSTOM_MODEL_DATA\s*:',line) for n in names)]
+                  pos = next(i for i,line in enumerate(lines) if re.match(r'\s*dogears\s+CUSTOM_MODEL_DATA\s*:',line))+1
+                  lines[pos:pos] = [f'\t{n}\tCUSTOM_MODEL_DATA : {i}' for i,n in enumerate(names,22)]
+                  entries['IDLIST.txt'] = ('\n'.join(lines)+'\n').encode()
+              if entries == before:
+                  print('Already up to date:', name)
+                  continue
+              dst = Path(name+'.cosmetics.tmp')
+              with ZipFile(dst,'w',compression=ZIP_DEFLATED,compresslevel=7) as z:
+                  for p,raw in entries.items():
+                      if p in infos: z.writestr(infos[p],raw)
+                      else: z.writestr(p,raw)
+              with ZipFile(dst) as z:
+                  assert z.testzip() is None
+                  for p,raw in before.items():
+                      if p not in (key,'IDLIST.txt'):
+                          assert z.read(p)==raw, p
+                  for p,raw in assets.items(): assert z.read(p)==raw
+              staged.append((src,dst))
+          for src,dst in staged:
+              dst.replace(src)
+              print('Updated',src,'SHA-1:',hashlib.sha1(src.read_bytes()).hexdigest())
+          PYCODE
       - name: Commit resource packs at existing paths
         shell: bash
         run: |
@@ -90,5 +188,5 @@ jobs:
           if git diff --cached --quiet; then
             echo 'No changes'; exit 0
           fi
-          git commit -m 'Update four resource packs with ItemsAdder emotes (font/shader-free)'
+          git commit -m 'Update four NextFootball resource packs'
           git push origin HEAD:main
