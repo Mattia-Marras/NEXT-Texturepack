@@ -1,0 +1,23 @@
+name: Verify Winter pack binaries
+on:
+  push:
+    branches: [work/winter-pack-check-75d5dc3]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify the four ZIPs on an isolated review branch
+        run: |
+          set -euo pipefail
+          git show HEAD:winter-packs.patch > "$RUNNER_TEMP/winter.patch"
+          git checkout --detach 75d5dc396583afee6b848fdd26b3b8ba48b56af1
+          git apply --binary --index "$RUNNER_TEMP/winter.patch"
+          test "$(git write-tree)" = 6cd40130e20642133f727cafff3d795070524f8c
+          for p in *.zip; do unzip -tq "$p"; done
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Repair Winter cosmetics and ball models in the four NextFootball packs'
+          git push origin HEAD:refs/heads/review/winter-cosmetics-75d5dc3
