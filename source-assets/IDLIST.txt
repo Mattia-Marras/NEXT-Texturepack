@@ -1,0 +1,91 @@
+NEW ADDITIONS
+LEATHER_HORSE_ARMOR
+CMD: 22-38
+
+DIAMOND_BLOCK
+CMD: 12006
+
+
+
+
+LEATHER_HORSE_ARMOR
+	NAME		ID
+	astronaut	CUSTOM_MODEL_DATA : 1
+	cherryblossom	CUSTOM_MODEL_DATA : 2
+	cheifhalo	CUSTOM_MODEL_DATA : 3
+	tallhat		CUSTOM_MODEL_DATA : 4
+	shorthat	CUSTOM_MODEL_DATA : 5
+	skigoggles	CUSTOM_MODEL_DATA : 6
+	cocodrilo	CUSTOM_MODEL_DATA : 7
+	jojo		CUSTOM_MODEL_DATA : 8
+	ironcrown	CUSTOM_MODEL_DATA : 9
+	bronzecrown	CUSTOM_MODEL_DATA : 10
+	goldcrown	CUSTOM_MODEL_DATA : 11
+	emeraldcrown	CUSTOM_MODEL_DATA : 12
+	platinumcrown	CUSTOM_MODEL_DATA : 13
+	rubycrown	CUSTOM_MODEL_DATA : 14
+	diamondcrown	CUSTOM_MODEL_DATA : 15
+	legendcrown	CUSTOM_MODEL_DATA : 16
+	mythiccrown	CUSTOM_MODEL_DATA : 17
+	pancakes	CUSTOM_MODEL_DATA : 18 
+	friedchicken	CUSTOM_MODEL_DATA : 19 
+	britney_locket	CUSTOM_MODEL_DATA : 20 
+	dogears		CUSTOM_MODEL_DATA : 21 
+	crown_iron_mini CUSTOM_MODEL_DATA : 22		x
+	crown_bronze_mini CUSTOM_MODEL_DATA : 23	x
+	crown_gold_mini CUSTOM_MODEL_DATA : 24 		x
+	crown_emerald_mini CUSTOM_MODEL_DATA : 25 	x
+	crown_platinum_mini CUSTOM_MODEL_DATA : 26 	x
+	crown_ruby_mini CUSTOM_MODEL_DATA : 27 		x
+	crown_diamond_mini CUSTOM_MODEL_DATA : 28 	x
+	crown_legend_mini CUSTOM_MODEL_DATA : 29 	x
+	crown_mythic_mini CUSTOM_MODEL_DATA : 30 	x
+	shrek_ears 	CUSTOM_MODEL_DATA : 31 		x
+	carrot_nose 	CUSTOM_MODEL_DATA : 32 		x
+	candy_can_specs_low CUSTOM_MODEL_DATA : 33 	x
+	gingerbread_mask CUSTOM_MODEL_DATA : 34 	x
+	pine_tree_specs CUSTOM_MODEL_DATA : 35 		x
+	earmuffs_tan 	CUSTOM_MODEL_DATA : 36 		x
+	earmuffs_black 	CUSTOM_MODEL_DATA : 37 		x
+	earmuffs_white 	CUSTOM_MODEL_DATA : 38 		x
+
+ COMMAND(1.21.4-1.21.11): /item replace entity ozgod armor.head with minecraft:leather_horse_armor[minecraft:custom_model_data={floats:[1.0]}]
+
+ COMMAND(1.21-1.21.4): /item replace entity ozgod armor.head with minecraft:leather_horse_armor[minecraft:custom_model_data=1]
+			/item replace entity ozgod armor.head with minecraft:leather_horse_armor[custom_model_data=1,dyed_color=16711680]
+
+DIAMOND_BLOCK
+	NAME		ID
+	default_ball	CUSTOM_MODEL_DATA : 1
+	fire		CUSTOM_MODEL_DATA : 12000
+	galaxy		CUSTOM_MODEL_DATA : 12001
+	ice		CUSTOM_MODEL_DATA : 12002
+	neon		CUSTOM_MODEL_DATA : 12003
+	nike		CUSTOM_MODEL_DATA : 12004
+	puma		CUSTOM_MODEL_DATA : 12005
+	christmas_ball	CUSTOM_MODEL_DATA : 12006 	x
+
+GOLD_INGOT
+	NAME		ID
+	commoncrate	CUSTOM_MODEL_DATA : 1001 
+	rarecrate	CUSTOM_MODEL_DATA : 1002 
+	epiccrate	CUSTOM_MODEL_DATA : 1003 
+	legendarycrate	CUSTOM_MODEL_DATA : 1004 
+	britney		CUSTOM_MODEL_DATA : 1005 
+	blackjack	CUSTOM_MODEL_DATA : 1006 
+	roulette	CUSTOM_MODEL_DATA : 1007 
+	slotmachine	CUSTOM_MODEL_DATA : 1008 
+	coinflip	CUSTOM_MODEL_DATA : 1009 
+	highcard	CUSTOM_MODEL_DATA : 1010 
+	snakeeyes	CUSTOM_MODEL_DATA : 1011 
+	rps		CUSTOM_MODEL_DATA : 1012 
+
+
+ COMMAND(1.21.4 - 1.21.11): /summon minecraft:armor_stand ~ ~ ~ {Invisible:1b,NoGravity:1b,Invulnerable:1b,equipment:{head:{id:"minecraft:gold_ingot",count:1,components:{"minecraft:custom_model_data":{floats:[1001.0f]}}}}}
+
+ COMMAND(1.21 - 1.21.3): /summon minecraft:armor_stand ~ ~ ~ {Invisible:1b,NoGravity:1b,Invulnerable:1b,ArmorItems:[{},{},{},{id:"minecraft:gold_ingot",Count:1b,components:{"minecraft:custom_model_data":1001}}]}
+
+ COMMAND (DELETE NEAREST): /kill @e{type=Minecraft:armor_stand,sort=nearest,limit=1]
+ COMMAND (DELETE NEAREST 1.21.4): /kill @e[type=minecraft:armor_stand,sort=nearest,limit=1]
+
+ COMMAND (ROTATE ARMOR STAND): /data modify entity @e[type=minecraft:armor_stand,sort=nearest,limit=1] Rotation set value [90f,0f]
