@@ -61,6 +61,11 @@ def patch(src,dst):
     entries[M+"slot_body.json"]=raw(slot_body(json.loads(before[MODEL+"slotmachine.json"])))
     for name,png in json.loads(ART.read_text()).items():
         entries["assets/custom/textures/item/props/casino/rig/"+name+".png"]=base64.b64decode(png)
+    coin=json.loads(before[M+"coin.json"])
+    coin["textures"]["heads"]=P+"coin_heads";coin["textures"]["tails"]=P+"coin_tails"
+    coin["elements"][0]["faces"]["up"]=face("heads")
+    coin["elements"][0]["faces"]["down"]=face("tails")
+    entries[M+"coin.json"]=raw(coin)
     models={}
     for a,b,c in itertools.product(range(6),repeat=3):
         cmd=1100+36*a+6*b+c; name=f"drum_{a}_{b}_{c}"
@@ -81,7 +86,7 @@ def patch(src,dst):
     with ZipFile(dst,"w",compression=ZIP_DEFLATED,compresslevel=7) as z:
         for i in infos:z.writestr(copy.copy(i),entries.pop(i.filename))
         for name,data in sorted(entries.items()):z.writestr(name,data)
-    changed={M+"slot_body.json",dispatchpath}|{"assets/custom/textures/item/props/casino/rig/rank_"+str(n)+".png" for n in range(1,14)}
+    changed={M+"slot_body.json",M+"coin.json",dispatchpath}|{"assets/custom/textures/item/props/casino/rig/rank_"+str(n)+".png" for n in range(1,14)}
     with ZipFile(dst) as z:
         assert z.testzip() is None
         assert all(z.read(p)==b for p,b in before.items() if p not in changed)

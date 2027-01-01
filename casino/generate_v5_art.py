@@ -36,4 +36,13 @@ def icon(n):
         d.polygon([(3,3),(21,3),(21,8),(13,21),(6,21),(14,9),(3,9)],fill="#852629");d.polygon([(3,2),(20,2),(20,7),(12,19),(7,19),(15,7),(3,7)],fill="#e34d43");d.line([(4,3),(19,3)],fill="#ffc093",width=2)
     return im
 for n in range(6):save(f"symbol_{n}",icon(n))
+# Two legible embossed faces for the existing physical coin, retaining its original rim.
+for name,letter in [('coin_heads','H'),('coin_tails','T')]:
+    im=Image.new("RGBA",(64,64),(211,155,28,255));d=ImageDraw.Draw(im)
+    d.rectangle((0,0,63,63),fill="#ac7415")
+    d.rectangle((3,3,60,60),fill="#f0c04a",outline="#ffe393",width=2)
+    d.ellipse((6,6,57,57),fill="#dfaa30",outline="#97691c",width=2)
+    d.ellipse((10,10,53,53),outline="#ffe086",width=2)
+    f=ImageFont.truetype(font,35);d.text((33,33),letter,font=f,fill="#956019",anchor="mm");d.text((31,31),letter,font=f,fill="#ffdf73",anchor="mm")
+    save(name,im)
 Path(__file__).with_name("v5_art.json").write_text(json.dumps(art,separators=(",",":"))+"\n")
