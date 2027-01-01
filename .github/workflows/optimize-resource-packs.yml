@@ -1,0 +1,35 @@
+name: Build optimized resource packs
+on:
+  push:
+    branches: [pack-optimization-2027]
+    paths:
+      - .github/workflows/optimize-resource-packs.yml
+      - .pack-optimization/**
+permissions:
+  contents: write
+jobs:
+  optimize:
+    if: github.ref == 'refs/heads/pack-optimization-2027'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - name: Lossless PNG optimization and conservative cleanup
+        run: |
+          export OPTIMIZE_INPUT="$RUNNER_TEMP/pack-input"
+          export OPTIMIZE_WORK="$RUNNER_TEMP/pack-work"
+          mkdir -p "$OPTIMIZE_INPUT" "$OPTIMIZE_WORK"
+          cp -- 'GCF '*.zip 'GFC '*.zip "$OPTIMIZE_INPUT/"
+          cp -- 'GCF '*.zip 'GFC '*.zip "$OPTIMIZE_WORK/"
+          python .pack-optimization/recompress.py
+          python .pack-optimization/cleanup.py
+          cp .pack-optimization/README.md source-assets/README.md
+          git add -- 'GCF '*.zip 'GFC '*.zip source-assets
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Optimize four resource packs without changing assets or animations'
+          git push origin HEAD:refs/heads/pack-optimization-2027
