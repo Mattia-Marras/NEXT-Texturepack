@@ -1,0 +1,75 @@
+{
+  "textures": {
+    "ball": "minecraft:block/quartz_block_top"
+  },
+  "elements": [
+    {
+      "from": [
+        7.775,
+        7.775,
+        7.775
+      ],
+      "to": [
+        8.225,
+        8.225,
+        8.225
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ball",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#ball",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#ball",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#ball",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#ball",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#ball",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

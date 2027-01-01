@@ -1,0 +1,30 @@
+name: Build casino 3D staging packs
+on:
+  push:
+    branches: [casino-3d-v1]
+    paths:
+      - casino/**
+      - .github/workflows/build-casino-packs.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.ref == 'refs/heads/casino-3d-v1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 casino/build.py --output "$RUNNER_TEMP/casino-packs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NextFootball-casino-3d-packs
+          path: ${{ runner.temp }}/casino-packs/*.zip
+      - name: Save staged packs to branch
+        run: |
+          cp "$RUNNER_TEMP"/casino-packs/*.zip .
+          git add -- 'GCF '*.zip 'GFC '*.zip
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Build casino 3D staging resource packs'
+          git push origin HEAD:refs/heads/casino-3d-v1

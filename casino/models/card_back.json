@@ -1,0 +1,39 @@
+{
+  "textures": {
+    "card": "custom:item/props/casino/blackjack_table/cardface"
+  },
+  "elements": [
+    {
+      "from": [
+        7.2,
+        7.96,
+        6.9
+      ],
+      "to": [
+        8.8,
+        8.04,
+        9.1
+      ],
+      "faces": {
+        "up": {
+          "texture": "#card",
+          "uv": [
+            8.38,
+            2.8,
+            15.66,
+            13.2
+          ]
+        },
+        "down": {
+          "texture": "#card",
+          "uv": [
+            8.38,
+            2.8,
+            15.66,
+            13.2
+          ]
+        }
+      }
+    }
+  ]
+}
