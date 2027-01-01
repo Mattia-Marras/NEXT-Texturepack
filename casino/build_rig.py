@@ -4,6 +4,7 @@ import argparse, copy, hashlib, json, math, struct, zlib
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from build import FILES, MODEL, raw, face, box, model, center_subset
+from fix_rig import DARK, DARK_PATH, dark_png, normalize_model
 PREFIX="custom:item/props/casino/rig/"
 PATH=MODEL+"rig/"
 IDS={1030:"slot_body",1031:"roulette_body",1032:"dice_body",1033:"coin_body",1034:"blackjack_body",1035:"highcard_body",
@@ -33,7 +34,7 @@ def body(src, excluded):
 def reel(selected):
     # Octagonal drum, opposite faces repeat the same symbol so both sides of
     # the original double-sided cabinet show the same result at rest.
-    tex={"dark":"minecraft:block/black_concrete",**{f"s{i}":"minecraft:item/"+s for i,s in enumerate(SYMBOLS)}}
+    tex={"dark":DARK,**{f"s{i}":"minecraft:item/"+s for i,s in enumerate(SYMBOLS)}}
     elements=[]; radius=1.88; half=radius*math.tan(math.pi/8)
     dirs=("north","up","south","down")
     def slab(direction, r, h, xhalf, texture, angle):
@@ -85,15 +86,17 @@ def make(entries):
             [box([7.35,7.98,7.05],[8.65,8.02,8.95],{"up":face("front",[0,0,16,16]),"down":face("back",backuv)})])
     models["card_back"]=model({"back":backtex},[box([7.35,7.98,7.05],[8.65,8.02,8.95],{"up":face("back",backuv),"down":face("back",backuv)})])
     assert set(models)==set(IDS.values())
+    entries[DARK_PATH]=dark_png()
     for name,obj in models.items():
         key=PATH+name+".json"
+        obj=normalize_model(key,obj)
         data=raw(obj)
-        if key in entries and entries[key]!=data:raise ValueError("model conflict "+key)
+        if key in entries and normalize_model(key,json.loads(entries[key]))!=obj:raise ValueError("model conflict "+key)
         for e in obj["elements"]:
             assert all(-16.001<=x<=32.001 for x in e["from"]+e["to"]),name
             for f in e["faces"].values():assert f["texture"][1:] in obj["textures"]
         for texture in obj["textures"].values():
-            if texture.startswith("minecraft:"):continue
+            if texture.startswith(("minecraft:","#")):continue
             ns,loc=texture.split(":",1);assert f"assets/{ns}/textures/{loc}.png" in entries,texture
         entries[key]=data
     return models
@@ -119,7 +122,7 @@ def patch(src,dst):
         for p,data in sorted(entries.items()):z.writestr(p,data)
     with ZipFile(dst) as z:
         assert z.testzip() is None and len(z.namelist())==len(set(z.namelist()))
-        assert all(z.read(p)==b for p,b in before.items() if p!=dispatchpath)
+        assert all(z.read(p)==b for p,b in before.items() if p!=dispatchpath and not p.startswith(PATH) and p!=DARK_PATH)
         assert all(PATH+n+".json" in z.namelist() for n in IDS.values())
     print(src.name,len(IDS),"rig assets",hashlib.sha1(dst.read_bytes()).hexdigest(),flush=True)
 def main():
